@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Terminal Simulator</title>
+    <style>
+        /* CSS: Retro Terminal Styling */
+        body {
+            background-color: #0c0c0c;
+            color: #00ff41; /* Classic Matrix/Terminal Green */
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #terminal {
+            width: 80%;
+            height: 60%;
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+
+        .output { white-space: pre-wrap; margin-bottom: 10px; }
+        .input-line { display: flex; align-items: center; }
+        .prompt { margin-right: 10px; color: #ff00ff; } /* Pink prompt for contrast */
+        
+        input {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font-family: inherit;
+            font-size: 1em;
+            outline: none;
+            flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div id="terminal">
+    <div id="history"></div>
+    <div class="input-line">
+        <span class="prompt">user@v-computer:~$</span>
+        <input type="text" id="command-input" autofocus>
+    </div>
+</div>
+
+<script>
+    // JS: Virtual System Logic
+    const input = document.getElementById('command-input');
+    const history = document.getElementById('history');
+    const terminal = document.getElementById('terminal');
+
+    // Simple virtual file system
+    const files = ["README.txt", "secret_key.js", "projects/"];
+
+    const commands = {
+        "help": "Available commands: help, ls, clear, date, echo [text], whoami",
+        "ls": () => files.join("  "),
+        "date": () => new Date().toString(),
+        "whoami": "Guest User - Access Level: 1",
+        "clear": () => { history.innerHTML = ''; return ""; }
+    };
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const fullCommand = input.value.trim();
+            const [cmd, ...args] = fullCommand.toLowerCase().split(' ');
+            
+            // Add input to history
+            const line = document.createElement('div');
+            line.innerHTML = `<span class="prompt">user@v-computer:~$</span> ${fullCommand}`;
+            history.appendChild(line);
+
+            // Process command
+            let response = "";
+            if (cmd === "") {
+                response = "";
+            } else if (commands[cmd]) {
+                response = typeof commands[cmd] === 'function' ? commands[cmd]() : commands[cmd];
+            } else if (cmd === "echo") {
+                response = args.join(' ');
+            } else {
+                response = `Command not found: ${cmd}. Type 'help' for options.`;
+            }
+
+            // Show response
+            if (response) {
+                const output = document.createElement('div');
+                output.className = 'output';
+                output.textContent = response;
+                history.appendChild(output);
+            }
+
+            input.value = '';
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+    });
+</script>
+
+</body>
+</html>
